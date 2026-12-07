@@ -197,7 +197,7 @@ const D = {
     'wa.ranking': '🏆 *Classifica* ({window})', 'wa.rankingLine': '{medal} {name}: {n} puliti', 'wa.cdmLine': '💩 CDM: {who}', 'wa.trLine': '👑 TR: {who}', 'wa.summary': '📊 *Riepilogo settimana* {range}',
     'wa.summaryLine': '{chore}: {status}', 'wa.restOf': 'Riposo',
     // notifiche (testi)
-    'n.fri.title': 'Sei via questa settimana?', 'n.fri.body': 'Segna entro stasera se dormi a casa meno di {n} notti, altrimenti ti assegno il turno.',
+    'n.fri.title': 'Sei via questa settimana?', 'n.fri.body': 'Se dormi a casa meno di {n} notti segna l\'assenza entro stasera, altrimenti ti assegno il turno. Se non puoi pulire nel weekend, segna quando lo fai: al massimo entro martedì.',
     'n.sat.title': 'Domani scade il tuo turno', 'n.sat.body': 'Ti tocca: {chores}. {extra}Poi segna "fatto" nell\'app.', 'n.sat.extra': '+ {n} extra. ',
     'n.sun.title': 'Ricordati di segnare "fatto"', 'n.sun.body': 'Oggi è l\'ultimo giorno: {chores}. Se l\'hai già fatto, segnalo nell\'app.',
     'n.late.title': 'Sei in ritardo', 'n.late.body': 'Manca ancora da segnare: {chores}. {closed}', 'n.late.closed': 'Conta già come saltato: se l\'hai fatto, segnalo.', 'n.late.open': 'Segna entro oggi per non perdere punti.',
@@ -401,7 +401,7 @@ D.en = {
   'wa.opt.link': 'App link', 'wa.opt.tasks': 'Extra tasks', 'wa.opt.plan': 'Chosen days', 'wa.opt.away': 'Away', 'wa.opt.deadline': 'Deadline reminder', 'wa.nobody': 'nobody', 'wa.preview': 'Preview',
   'wa.ranking': '🏆 *Ranking* ({window})', 'wa.rankingLine': '{medal} {name}: {n} cleaned', 'wa.cdmLine': '💩 CDM: {who}', 'wa.trLine': '👑 TR: {who}', 'wa.summary': '📊 *Week summary* {range}',
   'wa.summaryLine': '{chore}: {status}', 'wa.restOf': 'Rest',
-  'n.fri.title': 'Are you away this week?', 'n.fri.body': 'Mark it by tonight if you sleep at home fewer than {n} nights, otherwise you get the chore.',
+  'n.fri.title': 'Are you away this week?', 'n.fri.body': 'If you sleep at home fewer than {n} nights, mark your absence by tonight, otherwise you get the chore. If you cannot clean on the weekend, choose the day you will do it: Tuesday at the latest.',
   'n.sat.title': 'Your chore is due tomorrow', 'n.sat.body': 'You\'re on: {chores}. {extra}Then mark "done" in the app.', 'n.sat.extra': '+ {n} extras. ',
   'n.sun.title': 'Remember to mark "done"', 'n.sun.body': 'Today is the last day: {chores}. If you already did it, log it in the app.',
   'n.late.title': 'You\'re late', 'n.late.body': 'Still to log: {chores}. {closed}', 'n.late.closed': 'It already counts as skipped: if you did it, log it.', 'n.late.open': 'Log it today to avoid losing points.',
