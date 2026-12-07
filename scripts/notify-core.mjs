@@ -83,7 +83,7 @@ export async function runNotify({ db, send, now = new Date(), vapidPublic, log =
         const answer = (l) => [act(l, 'accept', '#/do/accept/' + rid), act(l, 'decline', '#/do/decline/' + rid)];
         if (rq.kind === 'nudge') {
           if (rq.notified) continue;
-          const p = go({ type: 'nudges', personId: rq.to, key: 'nudge:' + rid, custom: (l) => ({ title: tr(l, 'n.nudge.title'), body: tr(l, 'n.nudge.body', { name: name(rq.from), text: rq.text || tr(l, 'n.nudge.default') }), url: '#/' }) });
+          const p = go({ type: 'nudges', personId: rq.to, key: 'nudge:' + rid, custom: (l) => ({ title: tr(l, 'n.nudge.title'), body: tr(l, 'n.nudge.body', { text: rq.text || tr(l, 'n.nudge.default') }), url: '#/' }) });
           after.push(async () => { if (p.ok > 0 || !p.targets) await db.setDoc(hid, 'requests', rid, { notified: true }, true); });
         } else if (rq.kind === 'test') {   // prova dal server: una prova vecchia non parte più; dopo il tentativo è comunque chiusa
           if (rq.notified) continue;

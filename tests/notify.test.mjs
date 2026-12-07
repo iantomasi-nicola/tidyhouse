@@ -83,6 +83,7 @@ test('server notifiche: scambi, solleciti, scorte', async () => {
   const byEp = (e) => got.filter((g) => g[0] === e).map((g) => g[1] + '|' + g[2]);
   assert.ok(byEp('eA').some((s) => /Richiesta di scambio/.test(s)), 'A riceve la richiesta di B');
   assert.ok(byEp('eC').some((s) => /segna!/.test(s)));
+  assert.ok(byEp('eC').some((s) => /I tuoi coinquilini ti ricordano: segna!/.test(s)) && !byEp('eC').some((s) => /admin/i.test(s)), 'sollecito anonimo: nessun nome del mittente');
   assert.ok(byEp('eB').some((s) => /Sapone/.test(s)) && byEp('eC').some((s) => /Sapone/.test(s)) && !byEp('eA').some((s) => /Sapone/.test(s)), 'scorte: a chi non le ha aggiunte');
   assert.equal(db.houses.H1.requests.r1.notified, true); assert.equal(db.houses.H1.requests.n1.notified, true);
   // non rimanda

@@ -513,7 +513,7 @@ export class Actions {
   }
   async nudge(personId, text) {
     this.need(this.admin || !!this.me);
-    const id = uid(); await this.s.setDoc('requests', 'n' + id, { kind: 'nudge', to: personId, from: this.me || 'admin', text: text || '', status: 'pending', at: this.ctx.now().toISOString() });
+    const id = uid(); await this.s.setDoc('requests', 'n' + id, { kind: 'nudge', to: personId, text: text || '', status: 'pending', at: this.ctx.now().toISOString() });
   }
 
   /** Passa il ruolo di admin a un'altra persona con un nuovo PIN. I dispositivi admin precedenti vengono bloccati (adminEpoch). */
