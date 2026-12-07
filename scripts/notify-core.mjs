@@ -59,8 +59,10 @@ export async function runNotify({ db, send, now = new Date(), vapidPublic, log =
             const line = (m) => (m.body && m.body.length <= 70 ? m.body : m.title);
             payload = { title: tr(l, 'n.multi.title', { n: msgs.length }), body: msgs.map(({ m }) => line(m)).join(tr(l, 'n.multi.sep')), url: '#/', tag: 'multi', house: hid };
           }
-          try { await send(t.push, payload); summary.sent++; for (const { p } of msgs) p.ok++; }
+          const noteSent = async (ok) => { for (const { p, m } of msgs) { try { await db.setDoc(hid, 'log', 'nt' + now.getTime().toString(36) + Math.random().toString(36).slice(2, 7), { at: now.toISOString(), by: 'server', type: 'notif', p: { who: t.personId || '', kind: p.n.type || '', title: m.title || '', text: m.body || '', ok } }, true); } catch { /* la cronologia non deve mai bloccare l'invio */ } } };
+          try { await send(t.push, payload); summary.sent++; for (const { p } of msgs) p.ok++; await noteSent(true); }
           catch (e) {
+            await noteSent(false);
             summary.failed++;
             if (e && (e.statusCode === 404 || e.statusCode === 410)) { await db.setDoc(hid, 'members', t.id, { push: null }, true); delete members[t.id].push; summary.removed++; }
             else log(`[${label}] invio fallito: ${e && (e.statusCode || e.message)}`);
@@ -136,6 +138,8 @@ export async function runNotify({ db, send, now = new Date(), vapidPublic, log =
       await flush();
       // 4) pulizia: voci "sent" e visualizzazioni vecchie
       for (const [k, v] of Object.entries(sentDocs)) if (v.at && now - new Date(v.at) > 5 * DAY) await db.delDoc(hid, 'sent', k);
+      // cronologia notifiche: via quelle più vecchie di 30 giorni
+      try { for (const [k, v] of Object.entries(await db.coll(hid, 'log'))) if (v && v.type === 'notif' && v.at && now - new Date(v.at) > 30 * DAY) await db.delDoc(hid, 'log', k); } catch { /* ignore */ }
       const views = await db.coll(hid, 'views');
       for (const [k, v] of Object.entries(views)) if (v.at && now - new Date(v.at) > 60 * DAY) await db.delDoc(hid, 'views', k);
       await db.setHouse(hid, { serverRun: now.toISOString() });

@@ -16,12 +16,14 @@ import { it as itFlow, en as enFlow } from '../strings/flow.js';   // flow.share
 import { it as itB, en as enB } from '../strings/uxb.js';
 import { it as itBal, en as enBal } from '../strings/balance.js';
 import { it as itTkc, en as enTkc } from '../strings/taskcheck.js';
+import { it as itNh, en as enNh } from '../strings/notifhistory.js';
 
 registerStrings(it, en);
 registerStrings(it2, en2);
 registerStrings(it3, en3);
 registerStrings(itBal, enBal);
 registerStrings(itTkc, enTkc);
+registerStrings(itNh, enNh);
 registerStrings(itHow, enHow);
 registerStrings(itReason, enReason);
 registerStrings(itFlow, enFlow);
@@ -1180,13 +1182,14 @@ function requestsPage(ctx) {
 let actLimit = 60;
 // tipo di log -> [icona, tono]. Le frasi sono `act.<tipo>` (nucleo) oppure `moreY.act.<tipo>` per i tipi aggiunti dopo.
 const ACT_ICON = { done: ['check', 'g'], cover: ['swap', 'p'], skipped: ['x', 'r'], reset: ['refresh', ''], away: ['plane', 'o'], back: ['home', 'g'], trip: ['plane', 'o'], plan: ['calendar', ''], swap: ['swap', 'p'], need: ['cart', 'o'], task: ['list', 'g'], settings: ['settings', ''], roommates: ['users', ''], import: ['upload', ''],
-  incomplete: ['alert', 'o'], volunteer: ['sparkles', 'g'], delay: ['clock', 'o'], agreed: ['check', 'p'], shared: ['refresh', 'g'], assign: ['calendar', 'p'], makeup: ['refresh', 'p'], adjust: ['refresh', 'p'] };
+  incomplete: ['alert', 'o'], volunteer: ['sparkles', 'g'], delay: ['clock', 'o'], agreed: ['check', 'p'], shared: ['refresh', 'g'], assign: ['calendar', 'p'], makeup: ['refresh', 'p'], adjust: ['refresh', 'p'], notif: ['bell', ''] };
 const ACT_NEW = new Set(['incomplete', 'volunteer', 'delay', 'agreed', 'shared']);
 const agreedKey = (p) => 'moreY.act.agreed' + (p.terms ? 'Repay' : '');
 function actText(ctx, e) {
   const p = e.p || {};
   if (!ACT_ICON[e.type]) return t('act.generic', { name: personName(ctx, e.by), text: p.text || e.type || '' });
   if (e.type === 'makeup') return t('uxb.act.makeup', { chore: p.chore ? cName(null, p.chore).toLowerCase() : '', who: p.who ? ctx.name(p.who) : '', day: p.day ? dowLong(p.day, ctx.lang) : '' });
+  if (e.type === 'notif') return t('nh.act', { who: p.who ? ctx.name(p.who) : '', title: p.title || '' });
   if (e.type === 'adjust') {
     const text = Object.entries(p.d || {}).map(([k, v]) => `${k === 'credit' ? t('bal.rest') : cName(null, k)} ${v > 0 ? '+' : '−'}${Math.abs(v)}`).join(', ');
     return t('bal.act', { name: p.who ? ctx.name(p.who) : '', text });

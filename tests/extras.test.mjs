@@ -349,3 +349,13 @@ test('motivo di una sostituzione: ripulito e limitato a 80 caratteri; si legge d
   assert.equal(noteFor({}, { r1: { kind: 'cover', week: '2026-11-01', chore: 'floor', status: 'pending', note: 'lavoro' } }, '2026-11-01', 'floor'), 'lavoro');
   assert.equal(noteFor({}, { r1: { kind: 'cover', week: '2026-11-01', chore: 'floor', status: 'accepted', note: 'lavoro' } }, '2026-11-01', 'floor'), '', 'una richiesta già chiusa non conta');
 });
+
+test('notifica di ritardo: avvisa del recupero e del doppio turno entro il giorno limite (martedì con tolleranza 2)', async () => {
+  const { notifMessage } = await import('../js/extras.js');
+  const house = { startSunday: '2026-10-04', roommates: [], settings: {} };
+  const open = notifMessage({ type: 'late', personId: 'A', week: '2026-11-01', chores: ['floor'], lateClosed: false }, house, 'it');
+  assert.match(open.body, /entro martedì/); assert.match(open.body, /doppio turno/);
+  assert.match(notifMessage({ type: 'late', personId: 'A', week: '2026-11-01', chores: ['floor'], lateClosed: false }, house, 'en').body, /by Tuesday[\s\S]*double turn/);
+  assert.match(notifMessage({ type: 'late', personId: 'A', week: '2026-11-01', chores: ['floor'], lateClosed: true }, house, 'it').body, /turno doppio/);
+  assert.match(notifMessage({ type: 'late', personId: 'A', week: '2026-11-01', chores: ['floor'], lateClosed: false }, { ...house, settings: { grace: 1 } }, 'it').body, /entro lunedì/);
+});

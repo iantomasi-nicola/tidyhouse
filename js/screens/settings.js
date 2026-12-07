@@ -13,6 +13,7 @@ import { choreRenamed } from '../extras.js';
 import { cName, cIcon, cCls, cActive, CHORE_ICONS } from '../choreui.js';
 import { it as itCh, en as enCh } from '../strings/chores.js';
 import { it as itHs, en as enHs } from '../strings/houses.js';
+import { it as itNh, en as enNh } from '../strings/notifhistory.js';
 import { exportBackup, verifyPin, hashPin, newSalt } from '../actions.js';
 import { encryptBackup, decryptBackup } from '../backupcrypto.js';
 import * as push from '../push.js';
@@ -25,6 +26,7 @@ registerStrings(it, en);
 registerStrings(itB, enB);
 registerStrings(itCh, enCh);
 registerStrings(itHs, enHs);
+registerStrings(itNh, enNh);
 loadCss('css/settings.css');
 
 const README = 'https://github.com/iantomasi-nicola/tidyhouse#readme';
@@ -981,6 +983,7 @@ function notifHouse(ctx) {
   return h('div', { class: 'stack' },
     h('p', { class: 'muted' }, t('sched.hint')),
     testAllBlock(ctx),
+    group(null, [liRow({ ic: 'history', tone: 'p', title: t('nh.btn'), desc: t('nh.btnHint'), onclick: async () => { try { (await import('../notifhistory.js')).openNotifHistorySheet(ctx); } catch (e) { console.warn(e); ctx.toast(t('error')); } } })]),
     group(null, [switchRow({ ic: 'bell', tone: 'r', title: t('sched.master'), checked: cfg.enabled !== false, id: 'sw-notif-master', onchange: (v) => patch('enabled', v) })]),
     SCHEDULED.map(typeCard),
     group(null, [stepRow({ title: t('sched.catchUp'), desc: t('setX.sched.catchUpHint'), value: Number(cfg.catchUpHours) || 5, min: 1, max: 12, id: 'step-catchUp', fmt: (v) => v + ' h', onchange: (v) => setHouse(ctx, { notif: { catchUpHours: v } }) })]),

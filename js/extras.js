@@ -1,5 +1,5 @@
 // Logica applicativa pura (nessun DOM/rete): usata dall'app, dallo script notifiche e dai test.
-import { CHORES, DEFAULT_CHORES, choresOf, compute, dayNum, dayStr, addDays, weekEnd, parseResult, awayFromTrips } from './engine.js';
+import { CHORES, DEFAULT_CHORES, DEFAULT_SETTINGS, choresOf, compute, dayNum, dayStr, addDays, weekEnd, parseResult, awayFromTrips } from './engine.js';
 import { tr, fmtWeekRange, fmtDate, dowLong } from './i18n.js';
 
 export const DEFAULT_FEATURES = {
@@ -566,7 +566,7 @@ function baseMessage(n, house, lang = 'it', weeks = {}) {
     case 'friAbsence': return { title: T('n.fri.title'), body: T('n.fri.body', { n: minN }), url: '#/trips' };
     case 'satDuty': return { title: T('n.sat.title'), body: T('n.sat.body', { chores, extra: n.extra ? T('n.sat.extra', { n: n.extra }) : '' }), url: '#/' };
     case 'sunMark': return { title: T('n.sun.title'), body: T('n.sun.body', { chores }), url: '#/' };
-    case 'late': return { title: T('n.late.title'), body: T('n.late.body', { chores, closed: n.lateClosed ? T('n.late.closed') : T('n.late.open') }), url: '#/' };
+    case 'late': return { title: T('n.late.title'), body: T('n.late.body', { chores, closed: n.lateClosed ? T('n.late.closed') : T('n.late.open', { day: dowLong(addDays(n.week, (house.settings && house.settings.grace) ?? DEFAULT_SETTINGS.grace), lang) }) }), url: '#/' };
     case 'monNew': return n.rest ? { title: T('n.mon.title'), body: T('n.mon.rest'), url: '#/' } : { title: T('n.mon.title'), body: T('n.mon.body', { chores }), url: '#/' };
     case 'planDay': return { title: T('n.plan.title'), body: T('n.plan.body', { chores }), url: '#/' };
     case 'planDayLate': return { title: T('n.plan.late.title'), body: T('n.plan.late.body', { chores, day: dowLong(n.day, lang) }), url: '#/' };

@@ -86,6 +86,9 @@ test('server notifiche: scambi, solleciti, scorte', async () => {
   assert.ok(byEp('eC').some((s) => /I tuoi coinquilini ti ricordano: segna!/.test(s)) && !byEp('eC').some((s) => /admin/i.test(s)), 'sollecito anonimo: nessun nome del mittente');
   assert.ok(byEp('eB').some((s) => /Sapone/.test(s)) && byEp('eC').some((s) => /Sapone/.test(s)) && !byEp('eA').some((s) => /Sapone/.test(s)), 'scorte: a chi non le ha aggiunte');
   assert.equal(db.houses.H1.requests.r1.notified, true); assert.equal(db.houses.H1.requests.n1.notified, true);
+  const hist = Object.values(db.houses.H1.log || {}).filter((e) => e.type === 'notif');
+  assert.ok(hist.length >= 3 && hist.every((e) => e.by === 'server' && e.p.who && e.p.title && e.at), 'cronologia: una voce per notifica inviata');
+  assert.ok(hist.some((e) => /I tuoi coinquilini ti ricordano: segna!/.test(e.p.text) && e.p.who === 'C' && e.p.ok === true));
   // non rimanda
   got.length = 0; await runNotify({ db, send: async (s) => got.push(s), now: new Date('2026-10-30T11:00:00Z'), vapidPublic: 'PUB' });
   assert.equal(got.length, 0);
