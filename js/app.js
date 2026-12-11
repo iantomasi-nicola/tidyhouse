@@ -17,7 +17,7 @@ registerStrings(uxcIt, uxcEn);
 registerStrings(perfIt, perfEn);
 const CFG = window.CASA_CONFIG || {};
 const cloudAvailable = !!(CFG.firebase && CFG.firebase.apiKey && CFG.firebase.projectId);
-const VERSION = '1.13.0';
+const VERSION = '1.13.1';
 let pushMod = null;
 // all'avvio controlla il browser (permesso + sottoscrizione) PRIMA di decidere se chiedere le notifiche: evita il falso "non attive"
 const pushReady = import('./push.js').then(async (m) => { await Promise.race([m.probe(), new Promise((r) => setTimeout(r, 1500))]); pushMod = m; }).catch(() => {});
@@ -355,6 +355,7 @@ function renderPushGate() {
     kids.push(h('h1', null, t('push.gate.title')), h('p', { class: 'lead' }, t('push.gate.why')));
   }
   let busy = false;
+  const extra = h('div', { class: 'stack tight', 'data-testid': 'push-extra' });
   const doEnable = async (auto) => {
     if (busy) return; busy = true; msg.textContent = '';
     if (btnEl) { btnEl.disabled = true; btnEl.lastChild.textContent = t('push.gate.working'); }
@@ -364,7 +365,16 @@ function renderPushGate() {
     if (btnEl) { btnEl.disabled = false; btnEl.lastChild.textContent = t('push.gate.btn'); }
     const why = r && r.reason;
     if (why === 'denied') { evaluate(); return; }   // permesso negato: mostra come riattivarlo
-    if (!auto) msg.textContent = why === 'dismissed' ? t('push.gate.dismissed') : t('push.gate.failed');
+    if (!auto) {
+      msg.textContent = why === 'dismissed' ? t('push.gate.dismissed') : t('push.gate.failed');
+      // se non va: dettaglio tecnico, come attivarle dalle impostazioni del sito e, dopo due tentativi, la possibilità di proseguire (solo per questa apertura)
+      S.pushFails = (S.pushFails || 0) + 1;
+      extra.replaceChildren();
+      const er = r && r.error; const detail = er ? `${er.name || 'Error'}: ${String(er.message || er).slice(0, 120)}` : (why || '');
+      if (detail) extra.append(h('p', { class: 'small muted', 'data-testid': 'push-detail' }, t('push.gate.detail', { e: detail })));
+      extra.append(h('div', { class: 'card tonal stack tight', 'data-testid': 'push-help-steps' }, h('p', { class: 'small' }, t('push.gate.help')), gateSteps(pm.deniedSteps())));
+      if (S.pushFails >= 2) extra.append(h('button', { class: 'btn ghost block', type: 'button', 'data-testid': 'push-continue', onclick: () => { S.pushSkip = true; evaluate(); } }, t('push.gate.continue')));
+    }
   };
   if (state === 'off') {
     btnEl = h('button', { class: 'btn lg block', type: 'button', 'data-testid': 'push-enable', onclick: () => doEnable(false) }, icon('bell'), h('span', null, t('push.gate.btn')));
@@ -372,7 +382,7 @@ function renderPushGate() {
   } else {
     kids.push(h('button', { class: 'btn lg block' + (state === 'denied' ? '' : ' soft'), type: 'button', 'data-testid': 'push-recheck', onclick: () => evaluate() }, icon('refresh'), t('push.gate.recheck')), h('p', { class: 'small muted' }, t('push.gate.auto')));
   }
-  kids.push(msg);
+  kids.push(msg, extra);
   if (ctx.isAdmin) kids.push(h('button', { class: 'btn ghost block', type: 'button', 'data-testid': 'push-skip', onclick: () => { S.pushSkip = true; evaluate(); } }, t('push.gate.skip')));
   // ricontrolla da sola quando l'app torna in primo piano (es. dopo aver cambiato il permesso nelle impostazioni del telefono)
   const off = () => { document.removeEventListener('visibilitychange', recheck); window.removeEventListener('focus', recheck); window.removeEventListener('pageshow', recheck); };

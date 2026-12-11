@@ -169,6 +169,19 @@ await test('admin può saltare, un coinquilino no', async (mk) => {
   assert.equal(await b.locator('.shell').count(), 0);
 });
 
+await test('se le notifiche non si attivano: dettaglio e guida, dopo due tentativi un coinquilino può proseguire (per questa apertura)', async (mk) => {
+  const b = await mk({ ua: ANDROID, grant: 'default', seedOpts: { admin: false, me: 'bruno' } });
+  await b.waitForSelector(tid('push-enable'));
+  assert.equal(await b.locator(tid('push-continue')).count(), 0, 'prima del tentativo non c\'è');
+  await b.click(tid('push-enable')); await b.waitForTimeout(600);
+  assert.ok(await b.locator(tid('push-help-steps')).count(), 'guida alle impostazioni del sito');
+  assert.equal(await b.locator(tid('push-continue')).count(), 0, 'dopo un solo tentativo ancora no');
+  await b.click(tid('push-enable')); await b.waitForTimeout(600);
+  assert.equal(await b.locator(tid('push-continue')).count(), 1, 'dopo due tentativi falliti: si può proseguire');
+  await b.click(tid('push-continue')); await b.waitForSelector('.shell');
+  assert.ok(await b.locator('.shell').count());
+});
+
 await test('gate in inglese e tema scuro', async (mk) => {
   const page = await mk({ ua: ANDROID, dark: true, lang: 'en-US', houseExtra: { lang: 'en' } });
   await page.waitForSelector(tid('push-enable'));
