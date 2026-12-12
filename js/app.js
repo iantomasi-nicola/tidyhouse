@@ -17,7 +17,7 @@ registerStrings(uxcIt, uxcEn);
 registerStrings(perfIt, perfEn);
 const CFG = window.CASA_CONFIG || {};
 const cloudAvailable = !!(CFG.firebase && CFG.firebase.apiKey && CFG.firebase.projectId);
-const VERSION = '1.13.1';
+const VERSION = '1.13.2';
 let pushMod = null;
 // all'avvio controlla il browser (permesso + sottoscrizione) PRIMA di decidere se chiedere le notifiche: evita il falso "non attive"
 const pushReady = import('./push.js').then(async (m) => { await Promise.race([m.probe(), new Promise((r) => setTimeout(r, 1500))]); pushMod = m; }).catch(() => {});
@@ -365,9 +365,9 @@ function renderPushGate() {
     if (btnEl) { btnEl.disabled = false; btnEl.lastChild.textContent = t('push.gate.btn'); }
     const why = r && r.reason;
     if (why === 'denied') { evaluate(); return; }   // permesso negato: mostra come riattivarlo
-    if (!auto) {
-      msg.textContent = why === 'dismissed' ? t('push.gate.dismissed') : t('push.gate.failed');
-      // se non va: dettaglio tecnico, come attivarle dalle impostazioni del sito e, dopo due tentativi, la possibilità di proseguire (solo per questa apertura)
+    {
+      if (!auto) msg.textContent = why === 'dismissed' ? t('push.gate.dismissed') : t('push.gate.failed');
+      // anche il tentativo automatico (permesso già concesso) che fallisce non resta muto: dettaglio e guida subito. Se non va: dettaglio tecnico, come attivarle dalle impostazioni del sito e, dopo due tentativi, la possibilità di proseguire (solo per questa apertura)
       S.pushFails = (S.pushFails || 0) + 1;
       extra.replaceChildren();
       const er = r && r.error; const detail = er ? `${er.name || 'Error'}: ${String(er.message || er).slice(0, 120)}` : (why || '');
