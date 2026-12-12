@@ -86,7 +86,7 @@ await test('permesso rifiutato nella richiesta: spiega come riattivarlo in 2 pas
   const page = await mk({ ua: ANDROID, perm: 'default', grant: 'denied' });
   await page.click(tid('push-enable'));
   await page.waitForSelector(tid('push-denied-steps'));
-  assert.equal(await page.locator(`${tid('push-denied-steps')} li`).count(), 2);
+  assert.equal(await page.locator(`${tid('push-denied-steps')} li`).count(), 3);
   assert.match(await page.locator(tid('push-denied-steps')).innerText(), /Android/);
   assert.equal(await page.locator(tid('push-enable')).count(), 0);
   assert.equal(await page.locator('.shell').count(), 0, 'resta bloccante');

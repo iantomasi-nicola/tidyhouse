@@ -9,7 +9,7 @@ export const isIOS = () => /iPad|iPhone|iPod/.test(UA()) || (/Macintosh/.test(UA
 export const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } };
 export const platform = () => (isIOS() ? 'ios' : /Android/.test(UA()) ? 'android' : 'other');
 /** Chiavi di stringa dei 2 passi per riattivare un permesso negato, adatti al dispositivo. */
-export const deniedSteps = () => [1, 2].map((n) => `push.gate.denied.${platform()}.${n}`);
+export const deniedSteps = () => (platform() === 'android' ? [1, 2, 3] : [1, 2]).map((n) => `push.gate.denied.${platform()}.${n}`);   // su Android i livelli sono due: notifiche dell'app (sistema) e permesso del sito in Chrome
 const supported = () => typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
 // ---------- base64url ----------
