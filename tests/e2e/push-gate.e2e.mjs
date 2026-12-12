@@ -182,6 +182,14 @@ await test('se le notifiche non si attivano: dettaglio e guida, dopo due tentati
   assert.ok(await b.locator('.shell').count());
 });
 
+await test('permesso negato: un coinquilino può comunque proseguire (per questa apertura)', async (mk) => {
+  const b = await mk({ ua: ANDROID, perm: 'denied', seedOpts: { admin: false, me: 'bruno' } });
+  await b.waitForSelector(tid('push-denied-steps'));
+  assert.equal(await b.locator(tid('push-continue')).count(), 1);
+  await b.click(tid('push-continue')); await b.waitForSelector('.shell');
+  assert.ok(await b.locator('.shell').count());
+});
+
 await test('gate in inglese e tema scuro', async (mk) => {
   const page = await mk({ ua: ANDROID, dark: true, lang: 'en-US', houseExtra: { lang: 'en' } });
   await page.waitForSelector(tid('push-enable'));

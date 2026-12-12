@@ -17,7 +17,7 @@ registerStrings(uxcIt, uxcEn);
 registerStrings(perfIt, perfEn);
 const CFG = window.CASA_CONFIG || {};
 const cloudAvailable = !!(CFG.firebase && CFG.firebase.apiKey && CFG.firebase.projectId);
-const VERSION = '1.13.2';
+const VERSION = '1.13.3';
 let pushMod = null;
 // all'avvio controlla il browser (permesso + sottoscrizione) PRIMA di decidere se chiedere le notifiche: evita il falso "non attive"
 const pushReady = import('./push.js').then(async (m) => { await Promise.race([m.probe(), new Promise((r) => setTimeout(r, 1500))]); pushMod = m; }).catch(() => {});
@@ -383,6 +383,8 @@ function renderPushGate() {
     kids.push(h('button', { class: 'btn lg block' + (state === 'denied' ? '' : ' soft'), type: 'button', 'data-testid': 'push-recheck', onclick: () => evaluate() }, icon('refresh'), t('push.gate.recheck')), h('p', { class: 'small muted' }, t('push.gate.auto')));
   }
   kids.push(msg, extra);
+  // permesso negato: non si può richiedere di nuovo dall'app, quindi chi non riesce a cambiarlo nelle impostazioni del telefono può proseguire (per questa apertura)
+  if (state === 'denied') kids.push(h('button', { class: 'btn ghost block', type: 'button', 'data-testid': 'push-continue', onclick: () => { S.pushSkip = true; evaluate(); } }, t('push.gate.continue')));
   if (ctx.isAdmin) kids.push(h('button', { class: 'btn ghost block', type: 'button', 'data-testid': 'push-skip', onclick: () => { S.pushSkip = true; evaluate(); } }, t('push.gate.skip')));
   // ricontrolla da sola quando l'app torna in primo piano (es. dopo aver cambiato il permesso nelle impostazioni del telefono)
   const off = () => { document.removeEventListener('visibilitychange', recheck); window.removeEventListener('focus', recheck); window.removeEventListener('pageshow', recheck); };
