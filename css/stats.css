@@ -105,3 +105,6 @@ button.rank-row:active { background: var(--surface-2); }
 .pd-chores { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pd-chore { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--surface); border-radius: var(--r-md); }
 .pd-cn { font-weight: 650; }
+.cr-row { align-items: flex-start; }
+.cr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.cr-chips .chip { white-space: normal; text-align: left; }

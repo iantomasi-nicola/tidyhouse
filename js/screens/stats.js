@@ -6,8 +6,12 @@ import { cIds, cName, cIcon, cCls, cSeg, cActive } from '../choreui.js';
 import { it, en } from '../strings/stats.js';
 import { it as it2, en as en2 } from '../strings/more2.js';
 import { it as itBdg, en as enBdg } from '../strings/badge.js';
+import { it as itCr, en as enCr } from '../strings/credits.js';
+import { it as itBal, en as enBal } from '../strings/balance.js';
 registerStrings(it, en);
 registerStrings(itBdg, enBdg);
+registerStrings(itCr, enCr);
+registerStrings(itBal, enBal);
 registerStrings(it2, en2);   // moreY.pen.* (penalità checklist)
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -102,7 +106,7 @@ export async function render(ctx) {
   }
   const view = scoreView(ctx, st, mode, showRank);
 
-  const rankCol = h('div', { class: 'stats-col' }, rankingCard(ctx, st, view, mode, canSwitch, showStats, showRank));
+  const rankCol = h('div', { class: 'stats-col' }, rankingCard(ctx, st, view, mode, canSwitch, showStats, showRank), creditsCard(ctx, st, ids));
   const grid = h('div', { class: 'stats-grid' + (showStats ? '' : ' simple') }, rankCol);
   if (showStats) {
     const side = h('div', { class: 'stats-col' }, kpiSection(ctx, st), chartsSection(ctx, st, view, out));
@@ -193,6 +197,31 @@ function kpiSection(ctx, st) {
 }
 
 // ---------------------------------------------------------------- grafici
+/** «Crediti e penalità»: per ogni persona riposi accumulati, recuperi aperti (per mansione) e penalità delle voci extra non fatte. */
+function creditsCard(ctx, st, ids) {
+  const people = st.people.slice().sort((a, b) => a.name.localeCompare(b.name));
+  // saldi all'inizio della settimana corrente (gli stessi del pannello «Recuperi e riposi»): il riepilogo della classifica conta già il turno in corso come fatto
+  const cur = ctx.calc.out.rows[ctx.calc.out.cur];
+  const rows = people.map((p) => {
+    const slot = cur ? cur.nm.indexOf(p.id) : -1;
+    const rests = slot >= 0 ? Math.max(0, cur.credits[slot]) : 0;
+    const mk = slot >= 0 ? (cur.debts[slot] || []).map((v, i) => [ids[i], Math.max(0, v)]).filter(([, v]) => v > 0) : [];
+    const mkTot = mk.reduce((a, [, v]) => a + v, 0);
+    return h('div', { class: 'li cr-row', 'data-testid': 'credit-' + p.id },
+      avatar(p.name, ctx.color(p.id), 'sm'),
+      h('div', { class: 'grow' }, h('div', { class: 't' }, p.name),
+        h('div', { class: 'cr-chips' },
+          h('span', { class: 'chip ' + (rests ? 'ok' : ''), 'data-testid': 'cr-rest-' + p.id }, icon('moon'), t(rests === 1 ? 'cred.rest1' : 'cred.restN', { n: rests })),
+          h('span', { class: 'chip ' + (mkTot ? 'warn' : ''), 'data-testid': 'cr-mk-' + p.id }, icon('refresh'), t(mkTot === 1 ? 'cred.mk1' : 'cred.mkN', { n: mkTot }), mk.length ? ` (${mk.map(([c, v]) => `${cName(ctx, c)} ${v}`).join(', ')})` : ''),
+          h('span', { class: 'chip ' + (p.penalties > 0 ? 'bad' : ''), 'data-testid': 'cr-pen-' + p.id }, icon('alert'), p.penalties > 0 ? t('cred.pen', { n: p.penalties, pts: fmtPts(ctx, p.penaltyPoints) }) : t('cred.penNone')))));
+  });
+  return h('section', { class: 'card stack', 'data-testid': 'credits-card' },
+    h('div', { class: 'eyebrow' }, t('cred.title')),
+    h('div', { class: 'list' }, rows),
+    h('p', { class: 'small muted' }, t('cred.hint')),
+    ctx.isAdmin ? h('button', { type: 'button', class: 'btn tonal block', 'data-act': 'credits-edit', onclick: async () => { try { (await import('../balance.js')).openBalanceSheet(ctx); } catch (e) { console.warn(e); ctx.toast(t('error')); } } }, icon('edit'), t('bal.btn')) : null);
+}
+
 function dataTable(headers, rows) {
   return h('details', { class: 'chart-data' }, h('summary', null, t('stats.table')),
     h('div', { class: 'tbl-wrap' }, h('table', null, h('thead', null, h('tr', null, headers.map((x) => h('th', { scope: 'col' }, x)))), h('tbody', null, rows.map((r) => h('tr', null, r.map((c, i) => h(i === 0 ? 'th' : 'td', i === 0 ? { scope: 'row' } : null, c))))))));
