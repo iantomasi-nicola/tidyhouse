@@ -106,7 +106,7 @@ export async function render(ctx) {
   }
   const view = scoreView(ctx, st, mode, showRank);
 
-  const rankCol = h('div', { class: 'stats-col' }, rankingCard(ctx, st, view, mode, canSwitch, showStats, showRank), creditsCard(ctx, st, ids));
+  const rankCol = h('div', { class: 'stats-col' }, rankingCard(ctx, st, view, mode, canSwitch, showStats, showRank), showRank ? creditsCard(ctx, st, ids) : null);
   const grid = h('div', { class: 'stats-grid' + (showStats ? '' : ' simple') }, rankCol);
   if (showStats) {
     const side = h('div', { class: 'stats-col' }, kpiSection(ctx, st), chartsSection(ctx, st, view, out));
