@@ -21,7 +21,7 @@ export const DEFAULT_NOTIF = {
   requests: { on: true }, needs: { on: true }, nudges: { on: true }, tasks: { on: true },
 };
 export const NOTIF_TYPES = ['friAbsence', 'satDuty', 'sunMark', 'late', 'monNew', 'planDay', 'adminDigest', 'requests', 'needs', 'nudges'];
-export const HOME_WIDGETS = ['hero', 'alerts', 'week', 'checklist', 'shared', 'quick', 'links', 'away', 'upcoming', 'makeups', 'ranking', 'needs'];
+export const HOME_WIDGETS = ['hero', 'alerts', 'late', 'week', 'checklist', 'shared', 'quick', 'links', 'away', 'upcoming', 'makeups', 'ranking', 'needs'];
 export const DEFAULT_HOME = { order: [...HOME_WIDGETS], hidden: ['makeups', 'needs'] };
 export const PALETTE = ['#1a73e8', '#00796b', '#188038', '#e37400', '#d93025', '#c2185b', '#5f6368', '#00838f']; // Material: blu Google, teal, verde, arancio, rosso, rosa, grigio ardesia, ciano
 

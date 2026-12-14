@@ -2,7 +2,7 @@
 // L'ordine e la visibilita' vengono da ctx.homeLayout(). choresheet.js e trips.js si importano solo al click.
 import { h, icon, avatar, loadCss, confetti, haptic, promptDialog } from '../ui.js';
 import { fmtWeekRange, fmtDate, dowLong, registerStrings } from '../i18n.js';
-import { validateRoommates } from '../engine.js';
+import { validateRoommates, dayNum } from '../engine.js';
 import { cIds, cName, cIcon, cCls, cIdx } from '../choreui.js';
 import { flowChips, markDoneFlow, undoFlow, resultToggle, incompleteOf, ownedItems, canTick, tickTask, taskNote, termsLine } from '../choresheet.js';
 import { planOf, buildStats, planDays, sharedStatus, cleanNote } from '../extras.js';
@@ -13,7 +13,7 @@ registerStrings(it, en);
 registerStrings(itZ, enZ);
 registerStrings(itU, enU);
 
-const WEIGHT = { hero: 3.2, alerts: 1.2, week: 3.4, checklist: 2, shared: 1.8, quick: 1.4, links: 0.7, away: 1, upcoming: 2.4, makeups: 1.6, ranking: 2.2, needs: 1.6 };
+const WEIGHT = { hero: 3.2, alerts: 1.2, late: 1.8, week: 3.4, checklist: 2, shared: 1.8, quick: 1.4, links: 0.7, away: 1, upcoming: 2.4, makeups: 1.6, ranking: 2.2, needs: 1.6 };
 const popKeys = new Set();      // turni appena segnati da questo dispositivo: animazione del check
 let lastRender = 0;
 
@@ -480,6 +480,32 @@ function widgetUpcoming(ctx, M) {
 }
 
 // ---------------- MAKEUPS ----------------
+// ---------------- BACHECA DEI RITARDI ----------------
+/** Chi ha ancora un turno della settimana scorsa da segnare (e quanti recuperi ha aperti): visibile a tutti, con «Ricordaglielo» anonimo. */
+const NUDGED = new Set();   // un promemoria al giorno per persona (resta «Inviato» anche dopo il ridisegno della Home)
+function widgetLate(ctx, M) {
+  const t = ctx.t, { prev, row, today } = M;
+  if (!prev || !row) return null;
+  const days = dayNum(today) - dayNum(prev.sunday);
+  const items = [];
+  cIdx(prev).forEach((c) => { const id = prev.assigned[c]; if (id && !prev.res[c].kind && prev.nm.includes(id)) items.push({ id, c, chore: M.ids[c] }); });
+  const open = M.out.summary.people.map((p) => ({ id: p.id, n: p.makeups.reduce((a, v) => a + Math.max(0, v), 0) })).filter((x) => x.n > 0 && !items.some((i) => i.id === x.id));
+  if (!items.length && !open.length) return null;
+  const nudge = async (id, btn) => { btn.disabled = true; try { NUDGED.add(`${id}|${today}`); await ctx.actions.nudge(id); haptic(ctx.prefs.haptics, 8); ctx.toast(t('home.late.sent', { name: ctx.name(id) })); } catch { NUDGED.delete(`${id}|${today}`); btn.disabled = false; ctx.toast(t('error')); } };
+  const person = (id) => h('span', { class: 'hm-person' }, avatar(ctx.name(id), ctx.color(id), 'sm'), h('b', null, id === M.me ? t('home.late.you') : ctx.name(id)));
+  const rows = items.map((x) => {
+    const mine = x.id === M.me;
+    return h('div', { class: 'li hm-latei', 'data-testid': 'late-item', 'data-who': x.id },
+      h('div', { class: 'grow' }, h('div', { class: 't' }, person(x.id)),
+        h('div', { class: 'd' }, t('home.late.row', { chore: cName(ctx, x.chore).toLowerCase(), n: days }), prev.closed ? h('span', { class: 'chip bad', style: { marginLeft: '6px' } }, t('home.late.double')) : null)),
+      mine ? h('button', { class: 'btn sm', type: 'button', 'data-act': 'late-open', onclick: () => openChore(ctx, prev.sunday, x.chore) }, icon('check'), t('home.markDone'))
+        : h('button', { class: 'btn soft sm', type: 'button', 'data-act': 'late-nudge', 'data-who': x.id, 'aria-label': t('home.late.nudgeAria', { name: ctx.name(x.id) }), disabled: NUDGED.has(`${x.id}|${today}`) || null, onclick: (e) => nudge(x.id, e.currentTarget) }, icon(NUDGED.has(`${x.id}|${today}`) ? 'check' : 'bell'), t(NUDGED.has(`${x.id}|${today}`) ? 'home.late.done' : 'home.late.nudge')));
+  });
+  const owe = open.map((x) => h('div', { class: 'li hm-latei', 'data-testid': 'late-owe', 'data-who': x.id }, h('div', { class: 'grow' }, h('div', { class: 't' }, person(x.id)), h('div', { class: 'd' }, t(x.n === 1 ? 'home.late.owe1' : 'home.late.oweN', { n: x.n })))));
+  return h('section', { class: 'hm-w', 'data-widget': 'late' }, h('div', { class: 'eyebrow' }, h('span', null, t('home.late.title'))),
+    h('div', { class: 'list' }, [...rows, ...owe]), h('p', { class: 'small muted hm-explain' }, t('home.late.hint')));
+}
+
 function widgetMakeups(ctx, M) {
   const t = ctx.t;
   const ppl = M.out.summary.people.map((p) => ({ p, mk: p.makeups.map((v) => Math.max(0, v)), rests: Math.max(0, p.rests) })).filter((x) => x.mk.some(Boolean) || x.rests);
@@ -528,7 +554,7 @@ function widgetNeeds(ctx) {
   return h('section', { class: 'hm-w', 'data-widget': 'needs' }, h('div', { class: 'eyebrow' }, h('span', null, t('home.needs')), h('a', { href: '#/needs' }, t('home.seeAll'))), h('div', { class: 'list' }, rows));
 }
 
-const WIDGETS = { hero: widgetHero, alerts: widgetAlerts, week: widgetWeek, checklist: widgetChecklist, shared: widgetShared, quick: widgetQuick, links: widgetLinks, away: widgetAway, upcoming: widgetUpcoming, makeups: widgetMakeups, ranking: widgetRanking, needs: widgetNeeds };
+const WIDGETS = { hero: widgetHero, alerts: widgetAlerts, week: widgetWeek, checklist: widgetChecklist, shared: widgetShared, quick: widgetQuick, links: widgetLinks, away: widgetAway, upcoming: widgetUpcoming, makeups: widgetMakeups, late: widgetLate, ranking: widgetRanking, needs: widgetNeeds };
 
 // ---------------- intestazione ----------------
 function openWho(ctx) {

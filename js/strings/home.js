@@ -38,6 +38,18 @@ export const it = {
   'home.seeAll': 'Vedi tutto',
   'home.moreN': '+{n} altri',
   'home.rowAria': '{chore}: {who}',
+  'home.late.title': 'Bacheca dei ritardi',
+  'home.late.you': 'Tu',
+  'home.late.row': 'ha ancora {chore} della settimana scorsa: in ritardo da {n} giorni',
+  'home.late.double': 'recupero + doppio turno',
+  'home.late.nudge': 'Ricordaglielo',
+  'home.late.done': 'Inviato',
+  'home.late.nudgeAria': 'Ricorda a {name} di pulire (anonimo)',
+  'home.late.sent': 'Promemoria anonimo inviato a {name}',
+  'home.late.owe1': 'deve ancora 1 recupero',
+  'home.late.oweN': 'deve ancora {n} recuperi',
+  'home.late.hint': 'Tutti vedono chi è in ritardo. «Ricordaglielo» manda un promemoria anonimo: pulire in tempo è una questione di rispetto per gli altri.',
+  'widget.late': 'Bacheca dei ritardi',
 };
 export const en = {
   'home.noRoster': 'You\'re not on this week\'s rota',
@@ -78,6 +90,18 @@ export const en = {
   'home.seeAll': 'See all',
   'home.moreN': '+{n} more',
   'home.rowAria': '{chore}: {who}',
+  'home.late.title': 'Late board',
+  'home.late.you': 'You',
+  'home.late.row': 'still has last week\'s {chore}: {n} days late',
+  'home.late.double': 'make-up + double turn',
+  'home.late.nudge': 'Remind them',
+  'home.late.done': 'Sent',
+  'home.late.nudgeAria': 'Remind {name} to clean (anonymous)',
+  'home.late.sent': 'Anonymous reminder sent to {name}',
+  'home.late.owe1': 'still owes 1 make-up',
+  'home.late.oweN': 'still owes {n} make-ups',
+  'home.late.hint': 'Everyone can see who is late. “Remind them” sends an anonymous reminder: cleaning on time is about respect for the others.',
+  'widget.late': 'Late board',
 };
 
 Object.assign(it, { 'home.refresh': 'Aggiorna' });
