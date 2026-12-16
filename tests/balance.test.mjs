@@ -153,3 +153,21 @@ test('badge TR/CDM: l\'admin li toglie e li rimette; il calcolo per le regole re
   assert.equal(stats().people.find((p) => p.id === top.id).tr, true);
   assert.ok(ids.length);
 });
+
+test('ritardo annunciato: avviso a tutti gli altri (non a chi pulirà), una sola volta per data', async () => {
+  const { s, ids, admin } = await setup();
+  const row = admin.out().rows.find((r) => r.isCur);
+  const who = row.assigned[0];
+  await admin.setDelay(row.sunday, 'floor', '2026-11-10');
+  const notices = () => Object.values(s.state.requests || {}).filter((r) => r.kind === 'notice' && r.code === 'delay');
+  const to = notices().map((r) => r.to);
+  assert.ok(!to.includes(who), 'chi pulirà non si avvisa da solo');
+  assert.equal(new Set(to).size, to.length);
+  assert.ok(to.length >= 2 && to.every((id) => ids.includes(id)), 'gli altri coinquilini');
+  assert.ok(notices().every((r) => r.date === '2026-11-10' && r.chore === 'floor' && r.who === who));
+  const n1 = notices().length;
+  await admin.setDelay(row.sunday, 'floor', '2026-11-10');
+  assert.equal(notices().length, n1, 'stessa data: niente duplicati');
+  await admin.setDelay(row.sunday, 'floor', '2026-11-11');
+  assert.ok(notices().length > n1, 'data cambiata: nuovo avviso');
+});

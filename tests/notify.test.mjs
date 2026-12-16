@@ -113,18 +113,19 @@ test('backup cifrato: round-trip, passphrase errata, dati illeggibili', async ()
 test('server notifiche: sostituzioni, offerte, avvisi, spesa aggiunta e spesa comprata', async () => {
   const db = fakeDb({ members: members(),
     requests: { c1: { kind: 'cover', week: wk(4), chore: 'floor', from: 'A', to: null, status: 'pending' }, o1: { kind: 'offer', week: wk(4), chore: 'bathroom', from: 'B', to: 'C', status: 'pending' },
-      n1: { kind: 'notice', code: 'volunteer', to: 'A', from: 'B', week: wk(4), chore: 'kitchen', status: 'info' }, c2: { kind: 'cover', week: wk(4), chore: 'floor', from: 'A', to: null, status: 'accepted', by: 'B', notified: true, notifiedAnswer: false } },
+      n1: { kind: 'notice', code: 'volunteer', to: 'A', from: 'B', week: wk(4), chore: 'kitchen', status: 'info' }, nd: { kind: 'notice', code: 'delay', to: 'C', who: 'B', week: wk(4), chore: 'floor', date: '2026-11-17', status: 'info' }, c2: { kind: 'cover', week: wk(4), chore: 'floor', from: 'A', to: null, status: 'accepted', by: 'B', notified: true, notifiedAnswer: false } },
     needs: { x1: { text: 'Sapone', by: 'A', at: '2026-10-30T08:00:00Z', done: false }, x2: { text: 'Pasta', by: 'A', at: '2026-10-30T07:00:00Z', done: true, doneBy: 'B', doneAt: '2026-10-30T09:00:00Z' } } });
   const got = []; await runNotify({ db, send: async (s, p) => got.push([s.endpoint, p.title, p.body]), now: new Date('2026-10-30T10:00:00Z'), vapidPublic: 'PUB' });
   const to = (e) => got.filter((g) => g[0] === e).map((g) => g[1] + '|' + g[2]).join(' ;; ');
   assert.match(to('eB'), /Looking for a substitute/); assert.match(to('eC'), /Cerca sostituto/); assert.doesNotMatch(to('eA'), /Cerca sostituto/, 'chi chiede non riceve');
+  assert.match(to('eC'), /B pulirà Pavimenti in ritardo: martedì 17\./, 'avviso del ritardo: chi, cosa e quando (anche dentro la notifica riepilogativa)');
   assert.match(to('eC'), /Si offrono di aiutarti/);    // offerta B -> C (assegnato)
   assert.match(to('eA'), /ha pulito Cucina al posto tuo/); assert.match(to('eA'), /farà Pavimenti/, 'A sa che B accetta');
   // spesa: voce nuova a chi non l'ha aggiunta; «comprato» solo a chi aveva aggiunto la voce
   assert.match(to('eB'), /Sapone/); assert.match(to('eC'), /Sapone/); assert.doesNotMatch(to('eA'), /Sapone/, 'chi aggiunge non riceve');
   assert.match(to('eA'), /B ha comprato: Pasta/); assert.doesNotMatch(to('eB'), /Pasta/, 'chi ha comprato non riceve'); assert.doesNotMatch(to('eC'), /Pasta/, 'gli altri non servono');
   // più notifiche nella stessa esecuzione = UN solo avviso per dispositivo
-  assert.equal(got.filter((g) => g[0] === 'eC').length, 1); assert.match(got.find((g) => g[0] === 'eC')[1], /3 novità in casa/);
+  assert.equal(got.filter((g) => g[0] === 'eC').length, 1); assert.match(got.find((g) => g[0] === 'eC')[1], /4 novità in casa/);
   assert.ok(db.houses.H1.sent['bought:x2']); assert.ok(db.houses.H1.sent['need:x1:B'] && db.houses.H1.sent['need:x1:C'] && !db.houses.H1.sent['need:x1:A']); assert.equal(db.houses.H1.requests.n1.notified, true);
   const n = got.length; await runNotify({ db, send: async (s, p) => got.push(p), now: new Date('2026-10-30T11:00:00Z'), vapidPublic: 'PUB' });
   assert.equal(got.length, n, 'nessun duplicato');

@@ -235,10 +235,16 @@ export class Actions {
   async setDelay(sunday, chore, date) {
     const row = this.row(sunday); this.need(!!row && (this.admin || row.assigned[this.ci(chore)] === this.me));
     if (date && !(dayNum(date) > dayNum(sunday) && dayNum(date) <= dayNum(sunday) + 14)) throw new Error('invalid');
+    const before = ((this.weekDoc(sunday).delay || {})[chore]) || '';
     await this.s.setDoc('weeks', sunday, { delay: { [chore]: date || null } });
     if (date) await this.log('delay', { week: sunday, chore, day: date });
     await this.clearMakeup(sunday, chore);
-    if (date) await this.planMakeup(sunday, chore, date);
+    const mk = date ? await this.planMakeup(sunday, chore, date) : null;
+    // «X pulirà i pavimenti in ritardo martedì 15»: avviso a tutti gli altri (chi è liberato dal recupero programmato ha già il suo avviso)
+    if (date && date !== before) {
+      const who = row.assigned[this.ci(chore)];
+      for (const id of row.nm.filter(Boolean)) if (id !== who && !(mk && mk.freed === id)) await this.notice(id, 'delay', { week: sunday, chore, who, date });
+    }
   }
 
   /**
