@@ -545,7 +545,10 @@ const run = async () => {
     noErrors(page);
     // 2) chi ha i pavimenti adesso (Fc) non è bloccato dall'arretrato di un altro che è a casa; lo vede col nome del responsabile
     const p2 = await open({ s: mk({ me: Fc, admin: false, houseExtra: hx }) });
-    assert.equal(await p2.locator('[data-widget=checklist] [data-task=t9]').count(), 0, 'non è sua');
+    // nell'«Extra della settimana» si vedono le voci proprie e gli arretrati NON fatti da altri (così si sa chi non ha spuntato)
+    const other = p2.locator('[data-widget=checklist] [data-task=t9]');
+    assert.equal(await other.count(), 1, 'arretrato di un altro: visibile');
+    assert.match(await other.innerText(), new RegExp(NAME[Xp]), 'con il nome del responsabile');
     await openChore(p2, 'floor');
     assert.match(await top(p2).locator('.cs-task').innerText(), new RegExp(`tocca a ${NAME[Xp]} perché non l'ha fatto`));
     await shot(p2, 'arrears-sheet-390');
